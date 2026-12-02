@@ -117,7 +117,7 @@ function login(message = "") {
       family ? "보호자 로그인" : "기관 담당자 로그인",
       "약손케어 로컬 검증",
     ) +
-      '<section class="card login-card"><form id="login-form" class="portal-form"><label>계정 ID<input name="id" autocomplete="username" required maxlength="80"></label><label>비밀번호<input name="password" autocomplete="current-password" required type="password" maxlength="256"></label><p class="status" role="status">' +
+      '<section class="card login-card"><form id="login-form" method="post" class="portal-form"><label>계정 ID<input name="account" autocomplete="username" required maxlength="80"></label><label>비밀번호<input name="password" autocomplete="current-password" required type="password" maxlength="256"></label><p class="status" role="status">' +
       esc(message) +
       '</p><button class="primary">로그인</button></form></section>',
   );
@@ -356,7 +356,7 @@ function openEditor(title, fields, submit, label = "저장") {
   dialog.innerHTML =
     '<h2 id="editor-title">' +
     title +
-    '</h2><form class="portal-form" id="edit-form">' +
+    '</h2><form method="post" class="portal-form" id="edit-form">' +
     fields +
     '<p class="status" role="alert"></p><div class="actions"><button class="primary">' +
     label +
@@ -384,6 +384,7 @@ const select = (label, name, values, selected) =>
   '<select name="' +
   name +
   '" required>' +
+  (selected == null ? '<option value="">선택해 주세요</option>' : "") +
   options(values, selected) +
   "</select></label>";
 const confirmed = (title, detail, path, data) =>
@@ -548,20 +549,22 @@ document.addEventListener("change", (e) => {
 });
 document.addEventListener("submit", async (event) => {
   const form = event.target;
-  if (!["login-form", "edit-form"].includes(form.id)) return;
+  const formId = form.getAttribute("id");
+  if (!["login-form", "edit-form"].includes(formId)) return;
   event.preventDefault();
   const status = form.querySelector(".status");
   const submitButton = form.querySelector('button:not([type="button"])');
   const data = Object.fromEntries(new FormData(form));
   submitButton.disabled = true;
   try {
-    if (form.id === "login-form") {
-      await api("login", data);
+    if (formId === "login-form") {
+      await api("login", { id: data.account, password: data.password });
       try {
         await api("me");
       } catch (error) {
         if (error.status !== 401) throw error;
-        status.textContent = "세션을 저장할 수 없어요. 일반 브라우저 탭에서 다시 열어 주세요.";
+        status.textContent =
+          "세션을 저장할 수 없어요. 일반 브라우저 탭에서 다시 열어 주세요.";
         return;
       }
     } else {
@@ -571,7 +574,7 @@ document.addEventListener("submit", async (event) => {
     }
     await render();
   } catch (error) {
-    if (error.status === 401 && form.id !== "login-form") {
+    if (error.status === 401 && formId !== "login-form") {
       dialog.close();
       return login("세션이 만료됐어요. 다시 로그인해 주세요.");
     }
