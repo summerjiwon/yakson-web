@@ -136,6 +136,8 @@ def overview(conn, user):
 def admin_data(conn, user):
     guard_role(user, ("admin",))
     return {
+        "ranking": rows(conn, """SELECT p.name, r.score, r.checked FROM reward_scores r JOIN people p ON p.id=r.person
+                    WHERE p.org=? AND r.score>0 ORDER BY r.score DESC,r.checked,p.id LIMIT 3""", (user["org"],)),
         "staff": rows(conn, "SELECT id,name,role,active FROM users WHERE org=? AND role IN ('worker','pharmacist') ORDER BY name", (user["org"],)),
         "people": rows(conn, "SELECT id,name FROM people WHERE org=? ORDER BY name", (user["org"],)),
         "assignments": rows(conn, """SELECT a.worker,a.person FROM assignments a
@@ -185,6 +187,20 @@ def dispatch(conn, user, method, path, data):
     from .storage import occurrence_state
 
     actor, org = user["id"],user["org"]
+    if method == "POST" and path == "/api/admin/drugs":
+        guard_role(user, ("admin", "pharmacist", "worker"))
+        from .drug_info import lookup
+        return lookup(required(data, "query", 80))
+    if method == "POST" and path == "/api/admin/rewards":
+        guard_role(user, ("admin",))
+        person = required(data, "person", 80)
+        score = data.get("score")
+        if type(score) is not int or not 0 <= score <= 1000000:
+            fail(400, "확인한 포인트를 정수로 입력해 주세요.")
+        row(conn, "SELECT id FROM people WHERE org=? AND id=?", (org, person))
+        conn.execute("INSERT INTO reward_scores VALUES (?,?,?) ON CONFLICT(person) DO UPDATE SET score=excluded.score, checked=CASE WHEN reward_scores.score=excluded.score THEN reward_scores.checked ELSE excluded.checked END", (person, score, utc_now().isoformat()))
+        audit(conn, actor, person, "reward.verify")
+        return {"ok": True}
     if method == "GET" and path == "/api/me":
         return {key:user[key] for key in ("id","name","role","csrf")}
     if method == "GET" and path == "/api/overview":
@@ -420,6 +436,7 @@ def main():
         target = urlsplit(origin)
         if target.scheme != "https" or not target.netloc or target.username or target.path or target.query or target.fragment:
             parser.error("YAKSON_PORTAL_ORIGIN에 경로가 없는 HTTPS 주소를 설정해 주세요.")
+        setup(args.database)
         with Portal(("127.0.0.1",args.port),args.database,origin) as server:
             print(f"{server.origin}/admin",flush=True)
             server.serve_forever()

@@ -128,6 +128,7 @@ function authNav() {
     (family || user.role === "senior"
       ? ""
       : btn(user.role === "admin" ? "계정과 배정" : "현황판", "home")) +
+    (!family && ["admin","worker","pharmacist"].includes(user.role) ? btn("약학정보원 검색","drug-search") : "") +
     btn("로그아웃", "logout");
 }
 
@@ -177,6 +178,8 @@ function accountPage() {
   const names = new Map(admin.people.map((p) => [p.id, p.name]));
   show(
     header("계정과 담당 배정", user.name) +
+      card("<h2>상품 대상 1·2·3등</h2>" + table(["순위","참여자","확인한 포인트"], admin.ranking.map((p,i)=>[String(i+1),esc(p.name),esc(p.score)+"P"])) +
+        "<p>담당자가 기기에서 확인한 점수예요. 동점이면 먼저 확인한 순서예요.</p>" + btn("포인트 확인 등록","verify-score")) +
       card(
         "<h2>직원 계정</h2>" +
           table(
@@ -417,6 +420,27 @@ document.addEventListener("click", async (event) => {
     }
     screen = "home";
     return login("로그아웃했어요.");
+  }
+  if (action === "verify-score") {
+    return openEditor("참여자 포인트 확인",select("참여자","person",admin.people) + '<label>기기에서 확인한 포인트<input name="score" type="number" min="0" max="1000000" step="1" required></label>',
+       (f) => api("admin/rewards",{person:f.person,score:Number(f.score)}));
+  }
+  if (action === "drug-search") {
+    dialog.innerHTML='<h2 id="editor-title">약학정보원 의약품 검색</h2><form id="drug-search-form" class="portal-form"><label>제품명<input name="query" maxlength="80" required></label><button class="primary">검색</button></form><section id="drug-results" aria-live="polite"></section>'+btn("닫기","close");
+    editorOrigin=button;
+    dialog.showModal();
+    const form=dialog.querySelector("#drug-search-form");
+    const output=dialog.querySelector("#drug-results");
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      form.querySelector("button").disabled=true;
+      try {
+        const result=await api("admin/drugs",{query:new FormData(form).get("query")});
+        output.innerHTML=result.state==="connected" ? table(["제품명","제공된 복약 안내"],result.items.map(item=>[esc(item.name),esc(item.guide)])) :
+          result.state==="unconfigured"?"<p>제공 규격과 기관 인증 정보를 설정하면 검색할 수 있어요.</p>":"<p>약학정보원 응답을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.</p>";
+      } catch(error){output.textContent=error.message;} finally{form.querySelector("button").disabled=false;}
+    };
+    return;
   }
   if (action === "assignment") {
     return openEditor(

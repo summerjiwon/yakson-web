@@ -81,6 +81,9 @@ CREATE TABLE IF NOT EXISTS shares (
     summary TEXT NOT NULL, at TEXT NOT NULL, version INTEGER NOT NULL,
     UNIQUE(note, guardian, version)
 );
+CREATE TABLE IF NOT EXISTS reward_scores (
+    person TEXT PRIMARY KEY REFERENCES people, score INTEGER NOT NULL CHECK(score >= 0), checked TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS audit (
     id INTEGER PRIMARY KEY, actor TEXT NOT NULL, target TEXT NOT NULL,
     action TEXT NOT NULL, at TEXT NOT NULL, result TEXT NOT NULL
