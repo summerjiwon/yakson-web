@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>약손케어 팀 시연</title>
+    <style>
+      :root { color-scheme: light; font: 16px/1.6 system-ui, sans-serif; color: #191f28; background: #f2f4f6; }
+      * { box-sizing: border-box; }
+      main { width: min(100% - 2rem, 66rem); margin: auto; padding: clamp(2rem, 7vw, 5rem) 0; }
+      header { margin-bottom: 1.75rem; }
+      h1 { font-size: clamp(2rem, 6vw, 3.4rem); margin: 0 0 .35rem; letter-spacing: -.055em; }
+      h2 { font-size: 1.2rem; margin: 0; }
+      p { color: #4e5968; margin: .15rem 0 1.15rem; }
+      .views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
+      section { background: #fff; border-radius: 1.25rem; padding: 1.4rem; display: flex; flex-direction: column; gap: .5rem; }
+      section p { flex: 1; }
+      a { display: block; text-align: center; background: #076b46; color: #fff; font-weight: 750; text-decoration: none; padding: .65rem .9rem; border-radius: .7rem; }
+      a.secondary { background: #e6f6ef; color: #076b46; }
+      a:focus-visible { outline: 3px solid #191f28; outline-offset: 4px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>약손케어 팀 시연</h1>
+        <p>어르신 앱, 보호자 웹, 관리자 웹을 예시 데이터로 둘러볼 수 있어요.</p>
+      </header>
+      <div class="views">
+        <section>
+          <h2>어르신 앱</h2>
+          <p>브라우저에서 설치 없이 홈과 복약 기록 화면을 체험해요.</p>
+          <a href="../app-preview/preview.html">앱 미리보기</a>
+          <a class="secondary" href="https://github.com/summerjiwon/yakson-android/releases/tag/team-demo-android">Android 설치 파일</a>
+        </section>
+        <section>
+          <h2>보호자 웹</h2>
+          <p>가족의 복약 현황, 예시 통화, 주간·월간 리포트를 확인해요.</p>
+          <a href="../#family/home">보호자 웹 열기</a>
+        </section>
+        <section>
+          <h2>관리자 웹</h2>
+          <p>담당 어르신 검색, 방문 일정, 상담 기록이 있는 예시 현황판을 둘러봐요.</p>
+          <a href="../#admin/dashboard">관리자 체험판 열기</a>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
