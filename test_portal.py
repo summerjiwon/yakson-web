@@ -113,3 +113,21 @@ class PortalTest(unittest.TestCase):
         rows = worker.request("/api/people/demo-kim")[1]["doses"]
         self.assertEqual([r["status"] for r in rows if r["name"]=="one"],["먹음"])
         self.assertEqual([r["status"] for r in rows if r["name"]=="two"],["예정"])
+
+    def test_rewards_and_licensed_drug_search(self):
+        from unittest.mock import patch
+        admin, guardian = self.client("admin"), self.client("guardian")
+        reward = {"person": "demo-kim", "score": 45}
+        self.assertEqual(guardian.request("/api/admin/rewards", reward)[0], 403)
+        self.assertEqual(admin.request("/api/admin/rewards", reward)[0], 200)
+        first = admin.request("/api/admin")[1]["ranking"]
+        self.assertEqual(first[0]["score"], 45)
+        self.assertEqual(admin.request("/api/admin/rewards", reward)[0], 200)
+        self.assertEqual(admin.request("/api/admin")[1]["ranking"], first)
+        self.assertEqual(guardian.request("/api/admin/drugs", {"query": "예시"})[0], 403)
+        with patch.dict("os.environ", {"KPIC_SEARCH_URL": ""}):
+            self.assertEqual(admin.request("/api/admin/drugs", {"query": "예시"})[1]["state"], "unconfigured")
+        with patch.dict("os.environ", {"KPIC_SEARCH_URL": "https://provider.example/search"}), patch("portal.drug_info.build_opener") as opener:
+            opener.return_value.open.return_value.__enter__.return_value.read.return_value = json.dumps({"items":[{"name":"테스트 제품", "guidance":"테스트 안내"}]}).encode()
+            result = admin.request("/api/admin/drugs", {"query":"테스트"})[1]
+            self.assertEqual(result, {"state":"connected","items":[{"name":"테스트 제품","guide":"테스트 안내"}]})
