@@ -1,0 +1,92 @@
+.portal-header {
+  margin-bottom: 20px;
+}
+.portal-form {
+  display: grid;
+  gap: 8px;
+  max-width: 620px;
+}
+.portal-form input:not([type="checkbox"]),
+.portal-form select,
+.portal-form textarea,
+#filter {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--ink);
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+}
+.portal-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+.portal-form label {
+  display: grid;
+  gap: 5px;
+}
+.portal-form .actions {
+  margin-top: 10px;
+}
+.portal-form .status {
+  color: var(--danger);
+  min-height: 1em;
+  margin-top: 5px;
+}
+.stack article {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.stack article:first-of-type {
+  border-top: 0;
+}
+.portal-note {
+  white-space: pre-wrap;
+}
+.portal-badge {
+  display: inline-block;
+  margin-top: 5px;
+}
+.login-card {
+  max-width: 520px;
+}
+#portal-nav button {
+  text-align: left;
+  border: 0;
+  background: var(--canvas);
+}
+#portal-nav button[id="logout"] {
+  background: none;
+}
+#flash {
+  margin-bottom: 10px;
+  min-height: 1em;
+  color: var(--dark);
+}
+#flash:empty {
+  display: none;
+}
+#editor form {
+  margin: 0;
+}
+#editor h2 {
+  margin-bottom: 5px;
+}
+@media (max-width: 800px) {
+  #portal-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #portal-nav button {
+    font-size: 0.82rem;
+    min-height: 36px;
+    padding: 5px 9px;
+  }
+  #sidebar {
+    flex-wrap: wrap;
+  }
+}
